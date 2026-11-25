@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Reports - Smart Attendance</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        /* HEADER */
+        header {
+            height: 70px;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            background: white;
+            color: #2563eb;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: #e5edff;
+        }
+
+        /* CONTAINER */
+        .container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .stat-card h4 {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* FILTER */
+        .filter-box {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto;
+            gap: 12px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .search-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #6b7280;
+            color: white;
+        }
+
+        .refresh-btn {
+            background: #16a34a;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .export-btn {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .print-btn {
+            background: #374151;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* ACTIONS */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        /* TABLE */
+        .table-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .present {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .absent {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .late {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 35px;
+            color: #6b7280;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 0 18px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .container {
+                width: 93%;
+            }
+        }
+
+        /* PRINT */
+        @media print {
+            header,
+            .filter-box,
+            .actions,
+            .page-title {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                width: 100%;
+                margin: 0;
+            }
+
+            .table-box {
+                box-shadow: none;
+            }
+
+            table {
+                min-width: 100%;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="/ui-theme.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Smart Attendance</div>
+
+    <button class="back-btn" onclick="goDashboard()">
+        ← Dashboard
+    </button>
+</header>
+
+
+<div class="container">
+
+    <div class="page-title">
+        Attendance Reports
+    </div>
+
+    <div id="message" class="message"></div>
+
+
+    <!-- STATISTICS -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <h4>Total Records</h4>
+            <p id="totalRecords">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h4>Present</h4>
+            <p id="presentCount">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h4>Absent</h4>
+            <p id="absentCount">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h4>Late</h4>
+            <p id="lateCount">0</p>
+        </div>
+
+    </div>
+
+
+    <!-- FILTER -->
+    <div class="filter-box">
+
+        <div class="filter-grid">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search Student ID or Name..."
+            >
+
+            <input
+                type="date"
+                id="dateFilter"
+            >
+
+            <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Late">Late</option>
+            </select>
+
+            <button class="search-btn" onclick="filterRecords()">
+                Search
+            </button>
+
+            <button class="reset-btn" onclick="resetFilters()">
+                Reset
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+    <div class="actions">
+
+        <button class="refresh-btn" onclick="loadAttendance()">
+            ↻ Refresh
+        </button>
+
+        <button class="delete-btn" onclick="deleteSelected()">
+            🗑 Delete Selected
+        </button>
+
+        <button class="export-btn" onclick="exportCSV()">
+            ↓ Export CSV
+        </button>
+
+        <button class="print-btn" onclick="window.print()">
+            🖨 Print
+        </button>
+
+    </div>
+
+
+    <!-- TABLE -->
+    <div class="table-box">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>
+                        <input
+                            type="checkbox"
+                            id="selectAll"
+                            onchange="toggleAll(this)"
+                        >
+                    </th>
+
+                    <th>S.N.</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="attendanceTable">
+
+                <tr>
+                    <td colspan="8" class="loading">
+                        Loading attendance records...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================
+       API CONFIGURATION
+    ========================= */
+
+    const API_URL = window.location.origin;
+
+    let attendanceData = [];
+    let filteredData = [];
+
+
+    /* =========================
+       LOAD ATTENDANCE
+    ========================= */
+
+    async function loadAttendance() {
+
+        const table = document.getElementById("attendanceTable");
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="8" class="loading">
+                    Loading attendance records...
+                </td>
+            </tr>
+        `;
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/admin/attendance`,
+                {
+                    method: "GET",
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Server returned HTTP " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            console.log("Attendance API Response:", data);
+
+
+            /*
+                BACKEND MAY RETURN:
+
+                1. Direct array:
+                [
+                    {...},
+                    {...}
+                ]
+
+                OR
+
+                2. Object:
+                {
+                    success: true,
+                    records: [...]
+                }
+            */
+
+            let records = [];
+
+            if (Array.isArray(data)) {
+
+                records = data;
+
+            } else if (
+                data &&
+                Array.isArray(data.records)
+            ) {
+
+                records = data.records;
+
+            } else if (
+                data &&
+                Array.isArray(data.attendance)
+            ) {
+
+                records = data.attendance;
+
+            } else {
+
+                throw new Error(
+                    "Invalid attendance response from server"
+                );
+            }
+
+
+            /* =========================
+               NORMALIZE DATA
+            ========================= */
+
+            attendanceData = records.map(record => {
+
+                return {
+
+                    dbId: record.id,
+
+                    studentId:
+                        record.student_id ??
+                        record.studentId ??
+                        "---",
+
+                    name:
+                        record.name ??
+                        "---",
+
+                    className:
+                        record.class_name ??
+                        record.className ??
+                        "---",
+
+                    date:
+                        record.date ??
+                        record.attendance_date ??
+                        null,
+
+                    time:
+                        record.time ??
+                        record.attendance_time ??
+                        null,
+
+                    status:
+                        record.status ??
+                        "Present"
+
+                };
+
+            });
+
+
+            updateStatistics();
+
+            filterRecords();
+
+            showMessage(
+                `${attendanceData.length} attendance record(s) loaded successfully.`,
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Attendance loading error:",
+                error
+            );
+
+            attendanceData = [];
+            filteredData = [];
+
+            updateStatistics();
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        Unable to load attendance records.
+                        <br><br>
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+
+            showMessage(
+                "Cannot connect to attendance server.",
+                "error"
+            );
+        }
+
+    }
+
+
+    /* =========================
+       UPDATE STATISTICS
+    ========================= */
+
+    function updateStatistics() {
+
+        const total =
+            attendanceData.length;
+
+        const present =
+            attendanceData.filter(
+                r =>
+                    String(r.status).toLowerCase()
+                    === "present"
+            ).length;
+
+        const absent =
+            attendanceData.filter(
+                r =>
+                    String(r.status).toLowerCase()
+                    === "absent"
+            ).length;
+
+        const late =
+            attendanceData.filter(
+                r =>
+                    String(r.status).toLowerCase()
+                    === "late"
+            ).length;
+
+
+        document.getElementById("totalRecords").textContent =
+            total;
+
+        document.getElementById("presentCount").textContent =
+            present;
+
+        document.getElementById("absentCount").textContent =
+            absent;
+
+        document.getElementById("lateCount").textContent =
+            late;
+    }
+
+
+    /* =========================
+       FILTER RECORDS
+    ========================= */
+
+    function filterRecords() {
+
+        const search =
+            document
+                .getElementById("searchInput")
+                .value
+                .trim()
+                .toLowerCase();
+
+        const date =
+            document
+                .getElementById("dateFilter")
+                .value;
+
+        const status =
+            document
+                .getElementById("statusFilter")
+                .value
+                .toLowerCase();
+
+
+        filteredData = attendanceData.filter(record => {
+
+            const studentId =
+                String(record.studentId)
+                    .toLowerCase();
+
+            const name =
+                String(record.name)
+                    .toLowerCase();
+
+            const recordStatus =
+                String(record.status)
+                    .toLowerCase();
+
+            const recordDate =
+                normalizeDate(record.date);
+
+
+            const matchesSearch =
+                !search ||
+                studentId.includes(search) ||
+                name.includes(search);
+
+
+            const matchesDate =
+                !date ||
+                recordDate === date;
+
+
+            const matchesStatus =
+                !status ||
+                recordStatus === status;
+
+
+            return (
+                matchesSearch &&
+                matchesDate &&
+                matchesStatus
+            );
+
+        });
+
+
+        displayRecords(filteredData);
+    }
+
+
+    /* =========================
+       DISPLAY RECORDS
+    ========================= */
+
+    function displayRecords(records) {
+
+        const table =
+            document.getElementById(
+                "attendanceTable"
+            );
+
+
+        if (!records.length) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        No attendance records found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+
+        table.innerHTML = records
+            .map((record, index) => {
+
+                const status =
+                    String(record.status || "Present");
+
+
+                const statusClass =
+                    status.toLowerCase() === "present"
+                        ? "present"
+                        : status.toLowerCase() === "absent"
+                            ? "absent"
+                            : status.toLowerCase() === "late"
+                                ? "late"
+                                : "";
+
+
+                return `
+
+                    <tr>
+
+                        <td>
+                            <input
+                                type="checkbox"
+                                class="record-checkbox"
+                                value="${record.dbId}"
+                            >
+                        </td>
+
+                        <td>
+                            ${index + 1}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(record.studentId)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(record.name)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(record.className)}
+                        </td>
+
+                        <td>
+                            ${formatDate(record.date)}
+                        </td>
+
+                        <td>
+                            ${formatTime(record.time)}
+                        </td>
+
+                        <td>
+
+                            <span
+                                class="status ${statusClass}"
+                            >
+                                ${escapeHTML(status)}
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            })
+            .join("");
+
+
+        document.getElementById("selectAll").checked = false;
+    }
+
+
+    /* =========================
+       DATE FORMAT
+    ========================= */
+
+    function normalizeDate(value) {
+
+        if (!value) {
+            return "";
+        }
+
+        const str = String(value);
+
+        if (str.includes("T")) {
+            return str.split("T")[0];
+        }
+
+        return str.substring(0, 10);
+    }
+
+
+    function formatDate(value) {
+
+        if (!value) {
+            return "---";
+        }
+
+        const normalized =
+            normalizeDate(value);
+
+        return normalized || "---";
+    }
+
+
+    /* =========================
+       TIME FORMAT
+    ========================= */
+
+    function formatTime(value) {
+
+        if (!value) {
+            return "---";
+        }
+
+        const str = String(value);
+
+        if (str.includes("T")) {
+
+            const date =
+                new Date(str);
+
+            if (!isNaN(date)) {
+
+                return date.toLocaleTimeString(
+                    [],
+                    {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit"
+                    }
+                );
+            }
+        }
+
+        return str;
+    }
+
+
+    /* =========================
+       SELECT ALL
+    ========================= */
+
+    function toggleAll(source) {
+
+        const checkboxes =
+            document.querySelectorAll(
+                ".record-checkbox"
+            );
+
+        checkboxes.forEach(
+            checkbox => {
+                checkbox.checked =
+                    source.checked;
+            }
+        );
+    }
+
+
+    /* =========================
+       DELETE SELECTED
+    ========================= */
+
+    async function deleteSelected() {
+
+        const selected =
+            Array.from(
+                document.querySelectorAll(
+                    ".record-checkbox:checked"
+                )
+            ).map(
+                checkbox =>
+                    checkbox.value
+            );
+
+
+        if (!selected.length) {
+
+            alert(
+                "Please select at least one attendance record."
+            );
+
+            return;
+        }
+
+
+        const confirmDelete =
+            confirm(
+                `Are you sure you want to delete ${selected.length} attendance record(s)?`
+            );
+
+
+        if (!confirmDelete) {
+            return;
+        }
+
+
+        try {
+
+            for (const id of selected) {
+
+                const response =
+                    await fetch(
+                        `${API_URL}/admin/attendance/${id}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        `Failed to delete record ID ${id}`
+                    );
+                }
+            }
+
+
+            showMessage(
+                "Selected attendance records deleted successfully.",
+                "success"
+            );
+
+
+            await loadAttendance();
+
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                error.message,
+                "error"
+            );
+        }
+    }
+
+
+    /* =========================
+       RESET FILTERS
+    ========================= */
+
+    function resetFilters() {
+
+        document.getElementById(
+            "searchInput"
+        ).value = "";
+
+        document.getElementById(
+            "dateFilter"
+        ).value = "";
+
+        document.getElementById(
+            "statusFilter"
+        ).value = "";
+
+
+        filterRecords();
+    }
+
+
+    /* =========================
+       EXPORT CSV
+    ========================= */
+
+    function exportCSV() {
+
+        if (!filteredData.length) {
+
+            alert(
+                "There are no records to export."
+            );
+
+            return;
+        }
+
+
+        let csv =
+            "S.N.,Student ID,Student Name,Class,Date,Time,Status\n";
+
+
+        filteredData.forEach(
+            (record, index) => {
+
+                csv +=
+                    `"${index + 1}",` +
+                    `"${record.studentId}",` +
+                    `"${record.name}",` +
+                    `"${record.className}",` +
+                    `"${formatDate(record.date)}",` +
+                    `"${formatTime(record.time)}",` +
+                    `"${record.status}"\n`;
+
+            }
+        );
+
+
+        const blob =
+            new Blob(
+                [csv],
+                {
+                    type: "text/csv;charset=utf-8;"
+                }
+            );
+
+
+        const url =
+            URL.createObjectURL(blob);
+
+
+        const link =
+            document.createElement("a");
+
+
+        link.href = url;
+
+        link.download =
+            "attendance_report.csv";
+
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+    }
+
+
+    /* =========================
+       MESSAGE
+    ========================= */
+
+    function showMessage(
+        message,
+        type
+    ) {
+
+        const element =
+            document.getElementById(
+                "message"
+            );
+
+
+        element.textContent =
+            message;
+
+        element.className =
+            "message " + type;
+
+        element.style.display =
+            "block";
+
+
+        setTimeout(() => {
+
+            element.style.display =
+                "none";
+
+        }, 4000);
+    }
+
+
+    /* =========================
+       ESCAPE HTML
+    ========================= */
+
+    function escapeHTML(value) {
+
+        if (value === null ||
+            value === undefined) {
+
+            return "---";
+        }
+
+
+        return String(value)
+            .replace(
+                /&/g,
+                "&amp;"
+            )
+            .replace(
+                /</g,
+                "&lt;"
+            )
+            .replace(
+                />/g,
+                "&gt;"
+            )
+            .replace(
+                /"/g,
+                "&quot;"
+            )
+            .replace(
+                /'/g,
+                "&#039;"
+            );
+    }
+
+
+    /* =========================
+       DASHBOARD
+    ========================= */
+
+    function goDashboard() {
+
+        window.location.href =
+            "admin.html";
+    }
+
+
+    /* =========================
+       AUTO REFRESH
+    ========================= */
+
+    setInterval(
+        loadAttendance,
+        10000
+    );
+
+
+    /* =========================
+       INITIAL LOAD
+    ========================= */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+
+            loadAttendance();
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

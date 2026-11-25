@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Attendance - Login</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+        }
+
+        .login-container {
+            width: 390px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.20);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 45px;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 13px;
+            top: 12px;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 42px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 11px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .login-button:hover {
+            background: #1d4ed8;
+        }
+
+        .login-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 11px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .face-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .face-link:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 450px) {
+
+            .login-container {
+                width: 92%;
+                padding: 28px;
+            }
+
+        }
+
+    </style>
+
+    <link rel="stylesheet" href="/ui-theme.css">
+
+</head>
+
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">
+            📷
+        </div>
+
+        <h1>
+            Smart Attendance
+        </h1>
+
+        <div class="subtitle">
+            Admin & Student Login
+        </div>
+
+
+        <!-- LOGIN FORM -->
+
+        <form id="loginForm">
+
+            <!-- USERNAME -->
+
+            <div class="form-group">
+
+                <label for="username">
+                    Username or Student ID
+                </label>
+
+                <div class="input-box">
+
+                    <span class="input-icon">
+                        👤
+                    </span>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter username or Student ID"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- PASSWORD -->
+
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <div class="input-box">
+
+                    <span class="input-icon">
+                        🔒
+                    </span>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <span
+                        class="password-toggle"
+                        id="togglePassword"
+                    >
+                        🙈
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SIGN IN -->
+
+            <button
+                type="submit"
+                class="login-button"
+                id="loginButton"
+            >
+                Sign In
+            </button>
+
+
+            <!-- MESSAGE -->
+
+            <div
+                id="message"
+                class="message"
+            ></div>
+
+        </form>
+
+
+        <!-- FACE ATTENDANCE -->
+
+        <a
+            href="/record-attendance.html"
+            class="face-link"
+        >
+            📷 Go to Face Attendance
+        </a>
+
+
+        <div class="footer">
+            Smart Attendance System © 2026
+        </div>
+
+    </div>
+
+
+<script>
+
+    // =====================================================
+    // API URL
+    // =====================================================
+
+    const API_URL = window.location.origin;
+
+
+    // =====================================================
+    // PASSWORD SHOW / HIDE
+    // =====================================================
+
+    const togglePassword =
+        document.getElementById("togglePassword");
+
+    const passwordInput =
+        document.getElementById("password");
+
+
+    togglePassword.addEventListener(
+        "click",
+        function () {
+
+            if (
+                passwordInput.type === "password"
+            ) {
+
+                passwordInput.type = "text";
+
+                togglePassword.textContent = "👁️";
+
+            } else {
+
+                passwordInput.type = "password";
+
+                togglePassword.textContent = "🙈";
+
+            }
+
+        }
+    );
+
+
+    // =====================================================
+    // SHOW MESSAGE
+    // =====================================================
+
+    function showMessage(
+        message,
+        type
+    ) {
+
+        const messageBox =
+            document.getElementById("message");
+
+        messageBox.textContent = message;
+
+        messageBox.className =
+            "message " + type;
+
+    }
+
+
+    // =====================================================
+    // LOGIN
+    // =====================================================
+
+    const loginForm =
+        document.getElementById("loginForm");
+
+
+    loginForm.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+
+            const username =
+                document
+                    .getElementById("username")
+                    .value
+                    .trim();
+
+
+            const password =
+                document
+                    .getElementById("password")
+                    .value;
+
+
+            const loginButton =
+                document.getElementById("loginButton");
+
+
+            // -------------------------------------------------
+            // VALIDATION
+            // -------------------------------------------------
+
+            if (!username) {
+
+                showMessage(
+                    "Please enter username.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            if (!password) {
+
+                showMessage(
+                    "Please enter password.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            // -------------------------------------------------
+            // BUTTON LOADING
+            // -------------------------------------------------
+
+            loginButton.disabled = true;
+
+            loginButton.textContent =
+                "Signing In...";
+
+
+            try {
+
+                // -------------------------------------------------
+                // FORM DATA
+                // -------------------------------------------------
+
+                const formData =
+                    new FormData();
+
+                formData.append(
+                    "username",
+                    username
+                );
+
+                formData.append(
+                    "password",
+                    password
+                );
+
+
+                // -------------------------------------------------
+                // SEND LOGIN REQUEST
+                // -------------------------------------------------
+
+                const response =
+                    await fetch(
+                        API_URL + "/login",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+
+                // -------------------------------------------------
+                // READ RESPONSE
+                // -------------------------------------------------
+
+                const data =
+                    await response.json();
+
+
+                console.log(
+                    "Login response:",
+                    data
+                );
+
+
+                // -------------------------------------------------
+                // CHECK ERROR
+                // -------------------------------------------------
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.detail ||
+                        "Invalid username or password"
+                    );
+
+                }
+
+
+                // -------------------------------------------------
+                // CHECK RESPONSE
+                // -------------------------------------------------
+
+                if (
+                    !data ||
+                    !data.username
+                ) {
+
+                    throw new Error(
+                        "Invalid login response from server."
+                    );
+
+                }
+
+
+                // -------------------------------------------------
+                // SAVE LOGIN DATA
+                // -------------------------------------------------
+
+                localStorage.setItem(
+                    "isLoggedIn",
+                    "true"
+                );
+
+
+                localStorage.setItem(
+                    "userId",
+                    String(data.id)
+                );
+
+
+                localStorage.setItem(
+                    "username",
+                    data.username
+                );
+
+
+                localStorage.setItem(
+                    "role",
+                    data.role
+                );
+
+
+                localStorage.setItem(
+                    "user",
+                    JSON.stringify({
+                        id: data.id,
+                        username: data.username,
+                        role: data.role
+                    })
+                );
+
+
+                // -------------------------------------------------
+                // SUCCESS
+                // -------------------------------------------------
+
+                showMessage(
+                    "Login successful. Opening dashboard...",
+                    "success"
+                );
+
+
+                // -------------------------------------------------
+                // REDIRECT
+                // -------------------------------------------------
+
+                setTimeout(
+                    function () {
+
+                        if (
+                            data.role === "admin"
+                        ) {
+
+                            window.location.href =
+                                "/admin.html";
+
+                        } else {
+
+                            window.location.href =
+                                "/student.html";
+
+                        }
+
+                    },
+                    700
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "LOGIN ERROR:",
+                    error
+                );
+
+
+                showMessage(
+                    error.message ||
+                    "Cannot connect to server.",
+                    "error"
+                );
+
+
+            } finally {
+
+                loginButton.disabled = false;
+
+                loginButton.textContent =
+                    "Sign In";
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

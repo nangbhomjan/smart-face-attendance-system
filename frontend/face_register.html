@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Face Registration | Smart Attendance System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                radial-gradient(circle at 10% 10%,
+                    rgba(37, 99, 235, 0.15),
+                    transparent 30%),
+                radial-gradient(circle at 90% 90%,
+                    rgba(79, 70, 229, 0.15),
+                    transparent 30%),
+                #f1f5f9;
+        }
+
+        .container {
+            width: 1000px;
+            max-width: 100%;
+
+            background: #ffffff;
+
+            border-radius: 28px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 25px 70px rgba(15, 23, 42, 0.14);
+        }
+
+        /* ================= HEADER ================= */
+
+        .top {
+            position: relative;
+
+            padding: 25px 35px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            color: white;
+
+            background:
+                linear-gradient(135deg,
+                    #172554,
+                    #1d4ed8,
+                    #4338ca);
+        }
+
+        /* ================= BACK BUTTON ================= */
+
+        .back-btn {
+            position: absolute;
+
+            top: 12px;
+            left: 12px;
+
+            z-index: 20;
+
+            padding: 7px 12px;
+
+            border: 1px solid rgba(255, 255, 255, 0.25);
+
+            border-radius: 8px;
+
+            background: rgba(255, 255, 255, 0.12);
+
+            color: white;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+
+            transform: translateX(-2px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-icon {
+            width: 50px;
+            height: 50px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 15px;
+
+            background: rgba(255, 255, 255, 0.14);
+
+            border: 1px solid rgba(255, 255, 255, 0.2);
+
+            font-size: 24px;
+        }
+
+        .brand h2 {
+            font-size: 19px;
+        }
+
+        .brand p {
+            margin-top: 4px;
+
+            font-size: 11px;
+
+            color: #dbeafe;
+        }
+
+        .secure {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 8px 13px;
+
+            border-radius: 20px;
+
+            background: rgba(255, 255, 255, 0.12);
+
+            font-size: 11px;
+        }
+
+        .secure-dot {
+            width: 8px;
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #4ade80;
+
+            box-shadow:
+                0 0 10px rgba(74, 222, 128, 0.8);
+        }
+
+        /* ================= CONTENT ================= */
+
+        .content {
+            padding: 32px 40px 38px;
+        }
+
+        .heading {
+            text-align: center;
+
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #172554;
+
+            font-size: 29px;
+
+            margin-bottom: 7px;
+        }
+
+        .heading p {
+            color: #64748b;
+
+            font-size: 14px;
+        }
+
+        /* ================= FORM ================= */
+
+        .student-form {
+            width: 720px;
+            max-width: 100%;
+
+            margin: auto;
+
+            padding: 21px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            border-radius: 18px;
+        }
+
+        .form-title {
+            margin-bottom: 16px;
+
+            color: #172554;
+
+            font-size: 15px;
+
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+
+            grid-template-columns: repeat(2, 1fr);
+
+            gap: 14px;
+        }
+
+        .form-group {
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 6px;
+        }
+
+        .form-group label {
+            color: #334155;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+
+            padding: 12px;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 10px;
+
+            outline: none;
+
+            background: white;
+
+            color: #1e293b;
+
+            font-size: 12px;
+
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        /* ================= CAMERA ================= */
+
+        .camera-area {
+            width: 720px;
+            max-width: 100%;
+
+            margin: 22px auto 0;
+        }
+
+        .camera {
+            position: relative;
+
+            width: 100%;
+
+            aspect-ratio: 16 / 10;
+
+            overflow: hidden;
+
+            border-radius: 22px;
+
+            background: #020617;
+
+            border: 4px solid white;
+
+            box-shadow:
+                0 18px 45px rgba(15, 23, 42, 0.20);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+
+            display: block;
+
+            object-fit: cover;
+
+            transform: scaleX(-1);
+
+            background: #020617;
+        }
+
+        /* ================= CAMERA TOP ================= */
+
+        .camera-top {
+            position: absolute;
+
+            top: 14px;
+            left: 14px;
+            right: 14px;
+
+            z-index: 10;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .live {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 7px 11px;
+
+            border-radius: 20px;
+
+            color: white;
+
+            background: rgba(15, 23, 42, 0.70);
+
+            backdrop-filter: blur(8px);
+
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .live span {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #ef4444;
+
+            box-shadow:
+                0 0 0 4px rgba(239, 68, 68, 0.15);
+        }
+
+        .camera-quality {
+            padding: 7px 11px;
+
+            border-radius: 20px;
+
+            color: #e2e8f0;
+
+            background: rgba(15, 23, 42, 0.70);
+
+            backdrop-filter: blur(8px);
+
+            font-size: 10px;
+        }
+
+        /* ================= FACE FRAME ================= */
+
+        .face-frame {
+            position: absolute;
+
+            width: 195px;
+            height: 260px;
+
+            left: 50%;
+            top: 50%;
+
+            transform: translate(-50%, -50%);
+
+            border: 2px solid rgba(96, 165, 250, 0.9);
+
+            border-radius: 48%;
+
+            z-index: 5;
+
+            pointer-events: none;
+
+            box-shadow:
+                0 0 0 9999px rgba(0, 0, 0, 0.06);
+        }
+
+        .scan-line {
+            position: absolute;
+
+            left: 10%;
+            right: 10%;
+
+            top: 10%;
+
+            height: 2px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    #60a5fa,
+                    transparent
+                );
+
+            box-shadow:
+                0 0 12px #60a5fa;
+
+            animation:
+                scan 2.5s infinite ease-in-out;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 10%;
+                opacity: 0.3;
+            }
+
+            50% {
+                top: 88%;
+                opacity: 1;
+            }
+
+            100% {
+                top: 10%;
+                opacity: 0.3;
+            }
+        }
+
+        /* ================= CORNERS ================= */
+
+        .corner {
+            position: absolute;
+
+            width: 28px;
+            height: 28px;
+
+            border-color: #60a5fa;
+
+            border-style: solid;
+
+            z-index: 7;
+
+            pointer-events: none;
+        }
+
+        .c1 {
+            top: 24px;
+            left: 24px;
+
+            border-width: 3px 0 0 3px;
+
+            border-radius: 7px 0 0 0;
+        }
+
+        .c2 {
+            top: 24px;
+            right: 24px;
+
+            border-width: 3px 3px 0 0;
+
+            border-radius: 0 7px 0 0;
+        }
+
+        .c3 {
+            bottom: 24px;
+            left: 24px;
+
+            border-width: 0 0 3px 3px;
+
+            border-radius: 0 0 0 7px;
+        }
+
+        .c4 {
+            bottom: 24px;
+            right: 24px;
+
+            border-width: 0 3px 3px 0;
+
+            border-radius: 0 0 7px 0;
+        }
+
+        /* ================= STATUS ================= */
+
+        .status {
+            min-height: 48px;
+
+            margin-top: 15px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 12px 16px;
+
+            border-radius: 12px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            color: #475569;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            text-align: center;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+
+            background: #94a3b8;
+        }
+
+        /* ================= BUTTONS ================= */
+
+        .buttons {
+            margin-top: 17px;
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+
+            cursor: pointer;
+
+            padding: 12px 20px;
+
+            border-radius: 12px;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            transition:
+                0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+
+            opacity: 0.5;
+        }
+
+        .btn-primary {
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #4338ca
+                );
+
+            box-shadow:
+                0 8px 20px rgba(37, 99, 235, 0.24);
+        }
+
+        .btn-success {
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #059669,
+                    #16a34a
+                );
+
+            box-shadow:
+                0 8px 20px rgba(22, 163, 74, 0.22);
+        }
+
+        .btn-danger {
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #dc2626,
+                    #ef4444
+                );
+
+            box-shadow:
+                0 8px 20px rgba(239, 68, 68, 0.20);
+        }
+
+        /* ================= REGISTER ================= */
+
+        .register-area {
+            margin-top: 14px;
+        }
+
+        .register-btn {
+            width: 100%;
+
+            padding: 14px;
+
+            font-size: 14px;
+        }
+
+        /* ================= FEATURES ================= */
+
+        .features {
+            width: 720px;
+            max-width: 100%;
+
+            margin: 24px auto 0;
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 12px;
+        }
+
+        .feature {
+            padding: 15px 10px;
+
+            text-align: center;
+
+            background: #f8fafc;
+
+            border: 1px solid #e2e8f0;
+
+            border-radius: 14px;
+
+            transition: 0.2s;
+        }
+
+        .feature:hover {
+            transform: translateY(-2px);
+
+            border-color: #bfdbfe;
+
+            box-shadow:
+                0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .feature-icon {
+            margin-bottom: 7px;
+
+            font-size: 22px;
+        }
+
+        .feature strong {
+            display: block;
+
+            margin-bottom: 3px;
+
+            color: #1e293b;
+
+            font-size: 12px;
+        }
+
+        .feature small {
+            color: #64748b;
+
+            font-size: 10px;
+        }
+
+        /* ================= TIP ================= */
+
+        .tip {
+            width: 720px;
+            max-width: 100%;
+
+            margin: 18px auto 0;
+
+            padding: 13px 16px;
+
+            border-radius: 12px;
+
+            background: #eff6ff;
+
+            border: 1px solid #dbeafe;
+
+            color: #1e40af;
+
+            font-size: 11px;
+
+            line-height: 1.5;
+
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 25px;
+
+            text-align: center;
+
+            color: #94a3b8;
+
+            font-size: 10px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .top {
+                padding: 20px;
+                padding-top: 45px;
+            }
+
+            .secure {
+                display: none;
+            }
+
+            .content {
+                padding: 25px 20px 30px;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+
+            .face-frame {
+                width: 150px;
+                height: 205px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            body {
+                padding: 0;
+            }
+
+            .container {
+                min-height: 100vh;
+
+                border-radius: 0;
+            }
+
+            .top {
+                padding: 18px;
+                padding-top: 50px;
+            }
+
+            .brand-icon {
+                width: 42px;
+                height: 42px;
+
+                font-size: 20px;
+            }
+
+            .brand h2 {
+                font-size: 15px;
+            }
+
+            .content {
+                padding: 22px 14px;
+            }
+
+            .heading h1 {
+                font-size: 21px;
+            }
+
+            .heading p {
+                font-size: 12px;
+            }
+
+            .student-form {
+                padding: 15px;
+            }
+
+            .camera {
+                aspect-ratio: 4 / 3;
+
+                border-width: 3px;
+            }
+
+            .face-frame {
+                width: 125px;
+                height: 170px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .back-btn {
+                top: 10px;
+                left: 10px;
+
+                width: auto;
+
+                padding: 7px 11px;
+
+                font-size: 10px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="/ui-theme.css">
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+
+        <div class="top">
+
+            <!-- BACK BUTTON -->
+
+            <button
+                class="back-btn"
+                onclick="goBack()">
+
+                ← Back
+
+            </button>
+
+
+            <div class="brand">
+
+                <div class="brand-icon">
+                    📷
+                </div>
+
+                <div>
+
+                    <h2>
+                        Smart Attendance System
+                    </h2>
+
+                    <p>
+                        Secure Face Registration
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="secure">
+
+                <span class="secure-dot"></span>
+
+                Secure Connection
+
+            </div>
+
+        </div>
+
+
+        <!-- MAIN CONTENT -->
+
+        <div class="content">
+
+            <div class="heading">
+
+                <h1>
+                    Register Your Face
+                </h1>
+
+                <p>
+                    Enter student information and register using your webcam
+                </p>
+
+            </div>
+
+
+            <!-- STUDENT FORM -->
+
+            <div class="student-form">
+
+                <div class="form-title">
+                    Student Information
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Student ID
+                        </label>
+
+                        <input
+                            type="text"
+                            id="studentId"
+                            placeholder="Enter Student ID"
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Student Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="studentName"
+                            placeholder="Enter Student Name"
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Class / Semester
+                        </label>
+
+                        <select id="className">
+
+                            <option value="">
+                                Select Class
+                            </option>
+
+                            <option value="BICTE 1st Semester">
+                                BICTE 1st Semester
+                            </option>
+
+                            <option value="BICTE 2nd Semester">
+                                BICTE 2nd Semester
+                            </option>
+
+                            <option value="BICTE 3rd Semester">
+                                BICTE 3rd Semester
+                            </option>
+
+                            <option value="BICTE 4th Semester">
+                                BICTE 4th Semester
+                            </option>
+
+                            <option value="BICTE 5th Semester">
+                                BICTE 5th Semester
+                            </option>
+
+                            <option value="BICTE 6th Semester">
+                                BICTE 6th Semester
+                            </option>
+
+                            <option value="BICTE 7th Semester">
+                                BICTE 7th Semester
+                            </option>
+
+                            <option value="BICTE 8th Semester">
+                                BICTE 8th Semester
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CAMERA -->
+
+            <div class="camera-area">
+
+                <div class="camera">
+
+                    <video
+                        id="video"
+                        autoplay
+                        playsinline
+                        muted>
+                    </video>
+
+
+                    <div class="camera-top">
+
+                        <div class="live">
+
+                            <span id="liveDot"></span>
+
+                            LIVE
+
+                        </div>
+
+
+                        <div class="camera-quality">
+
+                            HD CAMERA
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="face-frame">
+
+                        <div class="scan-line"></div>
+
+                    </div>
+
+
+                    <div class="corner c1"></div>
+
+                    <div class="corner c2"></div>
+
+                    <div class="corner c3"></div>
+
+                    <div class="corner c4"></div>
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="status">
+
+                    <span
+                        class="status-dot"
+                        id="statusDot">
+                    </span>
+
+                    <span id="status">
+                        Camera is not started.
+                    </span>
+
+                </div>
+
+
+                <!-- CAMERA BUTTONS -->
+
+                <div class="buttons">
+
+                    <button
+                        class="btn-primary"
+                        id="startBtn"
+                        onclick="startCamera()">
+
+                        ▶ Start Camera
+
+                    </button>
+
+
+                    <button
+                        class="btn-success"
+                        id="captureBtn"
+                        onclick="captureFace()"
+                        disabled>
+
+                        ✓ Capture Face
+
+                    </button>
+
+
+                    <button
+                        class="btn-danger"
+                        id="stopBtn"
+                        onclick="stopCamera()"
+                        disabled>
+
+                        ■ Stop Camera
+
+                    </button>
+
+                </div>
+
+
+                <!-- REGISTER -->
+
+                <div class="register-area">
+
+                    <button
+                        class="btn-primary register-btn"
+                        id="registerBtn"
+                        onclick="registerStudent()"
+                        disabled>
+
+                        👤 Register Student
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEATURES -->
+
+            <div class="features">
+
+                <div class="feature">
+
+                    <div class="feature-icon">
+                        📹
+                    </div>
+
+                    <strong>
+                        Live Webcam
+                    </strong>
+
+                    <small>
+                        Camera-based capture
+                    </small>
+
+                </div>
+
+
+                <div class="feature">
+
+                    <div class="feature-icon">
+                        🔐
+                    </div>
+
+                    <strong>
+                        Secure
+                    </strong>
+
+                    <small>
+                        Protected registration
+                    </small>
+
+                </div>
+
+
+                <div class="feature">
+
+                    <div class="feature-icon">
+                        ⚡
+                    </div>
+
+                    <strong>
+                        Quick Process
+                    </strong>
+
+                    <small>
+                        Fast registration
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- TIP -->
+
+            <div class="tip">
+
+                💡 <strong>Registration Tip:</strong>
+
+                Enter all student information,
+                keep your face inside the blue frame,
+                look directly at the camera,
+                and make sure your face is clearly visible.
+
+            </div>
+
+
+            <div class="footer">
+
+                Smart Attendance System • Face Registration
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        let stream = null;
+
+        let capturedBlob = null;
+
+
+        /* ================= BACK BUTTON ================= */
+
+        function goBack() {
+
+            if (window.history.length > 1) {
+
+                window.history.back();
+
+            } else {
+
+                window.location.href = "admin.html";
+
+            }
+
+        }
+
+
+        /* ================= STATUS ================= */
+
+        function setStatus(message, color) {
+
+            document.getElementById("status").innerText =
+                message;
+
+            document.getElementById("statusDot").style.background =
+                color;
+        }
+
+
+        /* ================= START CAMERA ================= */
+
+        async function startCamera() {
+
+            try {
+
+                if (
+                    !navigator.mediaDevices ||
+                    !navigator.mediaDevices.getUserMedia
+                ) {
+
+                    setStatus(
+                        "Camera is not supported by this browser.",
+                        "#ef4444"
+                    );
+
+                    return;
+                }
+
+
+                stream =
+                    await navigator.mediaDevices.getUserMedia({
+
+                        video: {
+
+                            width: {
+                                ideal: 1280
+                            },
+
+                            height: {
+                                ideal: 720
+                            },
+
+                            facingMode: "user"
+
+                        },
+
+                        audio: false
+
+                    });
+
+
+                const video =
+                    document.getElementById("video");
+
+
+                video.srcObject =
+                    stream;
+
+
+                await video.play();
+
+
+                document.getElementById("startBtn").disabled =
+                    true;
+
+                document.getElementById("captureBtn").disabled =
+                    false;
+
+                document.getElementById("stopBtn").disabled =
+                    false;
+
+                document.getElementById("registerBtn").disabled =
+                    true;
+
+
+                capturedBlob = null;
+
+
+                document.getElementById("liveDot").style.background =
+                    "#22c55e";
+
+
+                setStatus(
+                    "Camera started. Please look at the camera.",
+                    "#22c55e"
+                );
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+
+                let message =
+                    "Camera permission denied or unavailable.";
+
+
+                if (error.name === "NotAllowedError") {
+
+                    message =
+                        "Please allow camera permission in your browser.";
+
+                }
+
+
+                else if (error.name === "NotFoundError") {
+
+                    message =
+                        "No camera was found on this device.";
+
+                }
+
+
+                else if (error.name === "NotReadableError") {
+
+                    message =
+                        "Camera is already being used by another application.";
+
+                }
+
+
+                setStatus(
+                    message,
+                    "#ef4444"
+                );
+
+            }
+
+        }
+
+
+        /* ================= CAPTURE FACE ================= */
+
+        async function captureFace() {
+
+            if (!stream) {
+
+                setStatus(
+                    "Please start the camera first.",
+                    "#f59e0b"
+                );
+
+                return;
+            }
+
+
+            const video =
+                document.getElementById("video");
+
+
+            if (
+                video.videoWidth === 0 ||
+                video.videoHeight === 0
+            ) {
+
+                setStatus(
+                    "Camera is loading. Please wait.",
+                    "#f59e0b"
+                );
+
+                return;
+            }
+
+
+            const studentId =
+                document.getElementById("studentId")
+                    .value.trim();
+
+
+            const studentName =
+                document.getElementById("studentName")
+                    .value.trim();
+
+
+            const className =
+                document.getElementById("className")
+                    .value;
+
+
+            /* VALIDATION */
+
+            if (!studentId) {
+
+                setStatus(
+                    "Please enter Student ID first.",
+                    "#f59e0b"
+                );
+
+                document.getElementById("studentId").focus();
+
+                return;
+            }
+
+
+            if (!studentName) {
+
+                setStatus(
+                    "Please enter Student Name first.",
+                    "#f59e0b"
+                );
+
+                document.getElementById("studentName").focus();
+
+                return;
+            }
+
+
+            if (!className) {
+
+                setStatus(
+                    "Please select Class first.",
+                    "#f59e0b"
+                );
+
+                document.getElementById("className").focus();
+
+                return;
+            }
+
+
+            /* CREATE IMAGE */
+
+            const canvas =
+                document.createElement("canvas");
+
+
+            canvas.width =
+                video.videoWidth;
+
+
+            canvas.height =
+                video.videoHeight;
+
+
+            const ctx =
+                canvas.getContext("2d");
+
+
+            ctx.drawImage(
+                video,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            setStatus(
+                "Detecting face...",
+                "#f59e0b"
+            );
+
+
+            document.getElementById("captureBtn").disabled =
+                true;
+
+
+            canvas.toBlob(
+
+                async function(blob) {
+
+                    if (!blob) {
+
+                        setStatus(
+                            "Could not capture camera image.",
+                            "#ef4444"
+                        );
+
+                        document.getElementById(
+                            "captureBtn"
+                        ).disabled = false;
+
+                        return;
+                    }
+
+
+                    capturedBlob =
+                        blob;
+
+
+                    const formData =
+                        new FormData();
+
+
+                    formData.append(
+                        "file",
+                        blob,
+                        "face.jpg"
+                    );
+
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                `${window.location.origin}/detect-face`,
+                                {
+                                    method: "POST",
+
+                                    body: formData
+                                }
+                            );
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                "HTTP " +
+                                response.status
+                            );
+                        }
+
+
+                        const result =
+                            await response.json();
+
+
+                        if (result.success) {
+
+                            setStatus(
+                                "✓ Face detected successfully. Ready to register.",
+                                "#22c55e"
+                            );
+
+
+                            document.getElementById(
+                                "registerBtn"
+                            ).disabled = false;
+
+                        }
+
+                        else {
+
+                            capturedBlob =
+                                null;
+
+
+                            document.getElementById(
+                                "registerBtn"
+                            ).disabled = true;
+
+
+                            setStatus(
+                                "⚠ " + result.message,
+                                "#f59e0b"
+                            );
+
+                        }
+
+                    }
+
+                    catch (error) {
+
+                        console.error(error);
+
+
+                        capturedBlob =
+                            null;
+
+
+                        document.getElementById(
+                            "registerBtn"
+                        ).disabled = true;
+
+
+                        setStatus(
+                            "❌ Could not connect to backend.",
+                            "#ef4444"
+                        );
+
+                    }
+
+
+                    finally {
+
+                        document.getElementById(
+                            "captureBtn"
+                        ).disabled = false;
+
+                    }
+
+                },
+
+                "image/jpeg",
+
+                0.90
+
+            );
+
+        }
+
+
+        /* ================= REGISTER ================= */
+
+        async function registerStudent() {
+
+            if (!capturedBlob) {
+
+                setStatus(
+                    "Please capture your face first.",
+                    "#f59e0b"
+                );
+
+                return;
+            }
+
+
+            const studentId =
+                document.getElementById("studentId")
+                    .value.trim();
+
+
+            const studentName =
+                document.getElementById("studentName")
+                    .value.trim();
+
+
+            const className =
+                document.getElementById("className")
+                    .value;
+
+
+            if (!studentId) {
+
+                setStatus(
+                    "Please enter Student ID.",
+                    "#f59e0b"
+                );
+
+                return;
+            }
+
+
+            if (!studentName) {
+
+                setStatus(
+                    "Please enter Student Name.",
+                    "#f59e0b"
+                );
+
+                return;
+            }
+
+
+            if (!className) {
+
+                setStatus(
+                    "Please select Class.",
+                    "#f59e0b"
+                );
+
+                return;
+            }
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "student_id",
+                studentId
+            );
+
+
+            formData.append(
+                "name",
+                studentName
+            );
+
+
+            formData.append(
+                "class_name",
+                className
+            );
+
+
+            formData.append(
+                "file",
+                capturedBlob,
+                "face.jpg"
+            );
+
+
+            const registerBtn =
+                document.getElementById(
+                    "registerBtn"
+                );
+
+
+            registerBtn.disabled =
+                true;
+
+
+            registerBtn.innerText =
+                "⏳ Registering...";
+
+
+            setStatus(
+                "Registering student...",
+                "#f59e0b"
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${window.location.origin}/register-student`,
+                        {
+                            method: "POST",
+
+                            body: formData
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "HTTP " +
+                        response.status
+                    );
+                }
+
+
+                const result =
+                    await response.json();
+
+
+                if (result.success) {
+
+                    setStatus(
+                        "✓ Student registered successfully.",
+                        "#22c55e"
+                    );
+
+
+                    alert(
+                        "Student Registered Successfully!\n\n" +
+                        "Student ID: " +
+                        studentId +
+                        "\nName: " +
+                        studentName +
+                        "\nClass: " +
+                        className
+                    );
+
+
+                    document.getElementById(
+                        "studentId"
+                    ).value = "";
+
+
+                    document.getElementById(
+                        "studentName"
+                    ).value = "";
+
+
+                    document.getElementById(
+                        "className"
+                    ).value = "";
+
+
+                    capturedBlob =
+                        null;
+
+
+                    registerBtn.disabled =
+                        true;
+
+
+                    registerBtn.innerText =
+                        "👤 Register Student";
+
+                }
+
+                else {
+
+                    setStatus(
+                        "⚠ " + result.message,
+                        "#ef4444"
+                    );
+
+
+                    registerBtn.disabled =
+                        false;
+
+
+                    registerBtn.innerText =
+                        "👤 Register Student";
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+
+                setStatus(
+                    "❌ Could not connect to backend.",
+                    "#ef4444"
+                );
+
+
+                registerBtn.disabled =
+                    false;
+
+
+                registerBtn.innerText =
+                    "👤 Register Student";
+            }
+
+        }
+
+
+        /* ================= STOP CAMERA ================= */
+
+        function stopCamera() {
+
+            if (stream) {
+
+                stream.getTracks().forEach(
+                    function(track) {
+
+                        track.stop();
+
+                    }
+                );
+
+                stream = null;
+            }
+
+
+            document.getElementById(
+                "video"
+            ).srcObject = null;
+
+
+            capturedBlob =
+                null;
+
+
+            document.getElementById(
+                "startBtn"
+            ).disabled = false;
+
+
+            document.getElementById(
+                "captureBtn"
+            ).disabled = true;
+
+
+            document.getElementById(
+                "stopBtn"
+            ).disabled = true;
+
+
+            document.getElementById(
+                "registerBtn"
+            ).disabled = true;
+
+
+            document.getElementById(
+                "liveDot"
+            ).style.background = "#ef4444";
+
+
+            setStatus(
+                "Camera stopped.",
+                "#94a3b8"
+            );
+
+        }
+
+
+        /* ================= PAGE CLOSE ================= */
+
+        window.addEventListener(
+            "beforeunload",
+            function() {
+
+                if (stream) {
+
+                    stream.getTracks().forEach(
+                        function(track) {
+
+                            track.stop();
+
+                        }
+                    );
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

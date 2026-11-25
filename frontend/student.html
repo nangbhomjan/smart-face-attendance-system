@@ -1,0 +1,1855 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Students | Smart Attendance System</title>
+
+    <style>
+
+        :root {
+            color-scheme: light;
+            --canvas: #f3f5f4;
+            --surface: #ffffff;
+            --surface-muted: #f7f9f8;
+            --ink: #1d2b2a;
+            --muted: #657371;
+            --border: #dfe7e4;
+            --sidebar: #203532;
+            --sidebar-muted: #c3d0cc;
+            --accent: #287c68;
+            --accent-hover: #216452;
+            --success: #28734e;
+            --success-soft: #e7f2eb;
+            --danger: #a64f4f;
+            --danger-soft: #f8ecea;
+            --shadow: 0 8px 24px rgba(27, 49, 44, 0.045);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background: var(--canvas);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================== */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background: var(--sidebar);
+            color: white;
+            padding: 24px 16px;
+            z-index: 1000;
+            overflow-x: hidden;
+            transition: width 0.22s ease, transform 0.22s ease;
+        }
+
+        .sidebar-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 19px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: #9dc8b8;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--sidebar-muted);
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .nav-icon {
+            width: 24px;
+            flex: 0 0 24px;
+            text-align: center;
+        }
+
+        .sidebar-toggle,
+        .mobile-menu-toggle {
+            background: #29423d;
+            color: white;
+            border: 1px solid #405a53;
+            border-radius: 7px;
+            padding: 9px 11px;
+            font-size: 16px;
+        }
+
+        .sidebar-toggle:hover,
+        .mobile-menu-toggle:hover {
+            background: #36534a;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .sidebar-backdrop {
+            display: none;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #2b4941;
+            color: white;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 25px;
+            left: 15px;
+            right: 15px;
+            background: #dc2626;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            border: none;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        .logout:hover {
+            background: #8d4242;
+        }
+
+        /* =========================
+           MAIN
+        ========================== */
+
+        .main {
+            margin-left: 240px;
+            padding: 30px clamp(20px, 3vw, 42px);
+            transition: margin-left 0.22s ease;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            line-height: 1.2;
+            letter-spacing: -0.035em;
+        }
+
+        .topbar-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .admin-info {
+            background: var(--surface);
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .admin-info strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* =========================
+           STAT CARDS
+        ========================== */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 21px 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .card-value {
+            color: var(--ink);
+            font-size: 30px;
+            line-height: 1;
+            font-weight: 650;
+            letter-spacing: -0.04em;
+        }
+
+        #studentDashboard .stats .card {
+            position: relative;
+            overflow: hidden;
+            min-height: 116px;
+        }
+
+        #studentDashboard .stats .card::before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #84958e;
+            content: "";
+        }
+
+        #studentDashboard .stats .card:nth-child(2)::before {
+            background: var(--success);
+        }
+
+        #studentDashboard .stats .card:nth-child(3)::before {
+            background: #b36a58;
+        }
+
+        #studentPresentCount {
+            color: var(--success);
+        }
+
+        #studentAbsentCount {
+            color: #a45b4b;
+        }
+
+        .summary-note {
+            margin: -4px 0 18px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* =========================
+           TOOLBAR
+        ========================== */
+
+        .toolbar {
+            background: var(--surface);
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box,
+        .class-select {
+            flex: 1;
+            min-width: 220px;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+            font-size: 13px;
+        }
+
+        .search-box:focus,
+        .class-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(40, 124, 104, 0.1);
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 7px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .refresh-btn {
+            background: var(--accent);
+            color: white;
+            transition: background 0.15s ease;
+        }
+
+        .refresh-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* =========================
+           TABLE
+        ========================== */
+
+        .table-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 16px;
+            font-weight: 650;
+            letter-spacing: -0.015em;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th {
+            background: var(--surface-muted);
+            color: var(--muted);
+            font-size: 13px;
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 13px 15px;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #f8faf9;
+        }
+
+        /* =========================
+           BADGES
+        ========================== */
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .locked {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .status-present {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .status-absent {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .delete-btn {
+            background: var(--danger-soft);
+            color: var(--danger);
+            padding: 8px 12px;
+        }
+
+        .delete-btn:hover {
+            background: #f1d8d5;
+        }
+
+        /* =========================
+           EMPTY / LOADING
+        ========================== */
+
+        .message {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--muted);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: var(--accent);
+        }
+
+        /* =========================
+           TOAST
+        ========================== */
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            min-width: 250px;
+            max-width: 350px;
+            padding: 14px 18px;
+            background: var(--sidebar);
+            color: white;
+            border-radius: 9px;
+            display: none;
+            z-index: 9999;
+            box-shadow: 0 10px 28px rgba(27, 49, 44, 0.16);
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* =========================
+           MOBILE
+        ========================== */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        body.sidebar-collapsed .sidebar:not([hidden]) {
+            width: 76px;
+            padding-right: 10px;
+            padding-left: 10px;
+        }
+
+        body.sidebar-collapsed .main {
+            margin-left: 76px;
+        }
+
+        body.sidebar-collapsed .sidebar .logo {
+            font-size: 0;
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        body.sidebar-collapsed .sidebar .logo::after {
+            content: "SA";
+            font-size: 18px;
+        }
+
+        body.sidebar-collapsed .sidebar-heading {
+            justify-content: center;
+        }
+
+        body.sidebar-collapsed .sidebar-toggle {
+            padding: 8px;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: center;
+            padding-right: 8px;
+            padding-left: 8px;
+        }
+
+        body.sidebar-collapsed .nav-label,
+        body.sidebar-collapsed .logout-label {
+            display: none;
+        }
+
+        body.sidebar-collapsed .logout {
+            left: 10px;
+            right: 10px;
+            padding-right: 6px;
+            padding-left: 6px;
+        }
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                position: fixed;
+                width: 240px;
+                height: 100vh;
+                padding: 18px 15px;
+                transform: translateX(-100%);
+            }
+
+            body.sidebar-collapsed .sidebar:not([hidden]) {
+                width: 240px;
+                padding: 18px 15px;
+            }
+
+            body.sidebar-collapsed .sidebar .logo {
+                font-size: 21px;
+                padding: 10px;
+            }
+
+            body.sidebar-collapsed .sidebar .logo::after {
+                content: none;
+            }
+
+            body.sidebar-collapsed .nav-label,
+            body.sidebar-collapsed .logout-label {
+                display: inline;
+            }
+
+            body.sidebar-collapsed .nav-link {
+                justify-content: flex-start;
+                padding: 13px 15px;
+            }
+
+            body.sidebar-collapsed .logout {
+                left: 15px;
+                right: 15px;
+                padding: 12px;
+            }
+
+            body.sidebar-collapsed .main,
+            .main {
+                margin-left: 0;
+            }
+
+            body.sidebar-mobile-open .sidebar:not([hidden]) {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop:not([hidden]) {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 900;
+                width: 100%;
+                height: 100%;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+                background: rgba(15, 23, 42, 0.45);
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+            .topbar {
+                align-items: center;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+
+            .mobile-menu-toggle {
+                display: inline-block;
+                flex: 0 0 auto;
+            }
+
+            .admin-info {
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 520px) {
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar-heading {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+    <link rel="stylesheet" href="/ui-theme.css">
+
+</head>
+
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar" id="adminSidebar" hidden>
+
+        <div class="sidebar-heading">
+            <div class="logo">
+                Smart <span>Attendance</span>
+            </div>
+            <button
+                type="button"
+                class="sidebar-toggle"
+                aria-label="Collapse sidebar"
+                aria-expanded="true"
+                onclick="toggleSidebar()"
+            >☰</button>
+        </div>
+
+        <a href="/admin.html" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">🏠</span>
+            <span class="nav-label">Dashboard</span>
+        </a>
+
+        <a href="/student.html" class="nav-link active">
+            <span class="nav-icon" aria-hidden="true">👨‍🎓</span>
+            <span class="nav-label">Students</span>
+        </a>
+
+        <!-- CORRECT FACE REGISTRATION LINK -->
+        <a href="/registration.html" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">📷</span>
+            <span class="nav-label">Face Registration</span>
+        </a>
+
+        <!-- CORRECT ATTENDANCE LINK -->
+        <a href="/record-attendance.html" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">📸</span>
+            <span class="nav-label">Attendance</span>
+        </a>
+
+        <a href="/reports.html" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">Reports</span>
+        </a>
+
+        <a href="/users.html" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">👥</span>
+            <span class="nav-label">Users</span>
+        </a>
+
+        <button class="logout" onclick="logout()">
+            <span aria-hidden="true">🚪</span>
+            <span class="logout-label">Logout</span>
+        </button>
+
+    </aside>
+
+    <aside class="sidebar" id="studentSidebar" hidden>
+
+        <div class="sidebar-heading">
+            <div class="logo">
+                Smart <span>Attendance</span>
+            </div>
+            <button
+                type="button"
+                class="sidebar-toggle"
+                aria-label="Collapse sidebar"
+                aria-expanded="true"
+                onclick="toggleSidebar()"
+            >☰</button>
+        </div>
+
+        <a href="/student.html" class="nav-link active">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">My Attendance</span>
+        </a>
+
+        <a href="/record-attendance.html" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">📸</span>
+            <span class="nav-label">Record Attendance</span>
+        </a>
+
+        <button class="logout" onclick="logout()">
+            <span aria-hidden="true">🚪</span>
+            <span class="logout-label">Logout</span>
+        </button>
+
+    </aside>
+
+    <button
+        type="button"
+        class="sidebar-backdrop"
+        id="sidebarBackdrop"
+        aria-label="Close navigation menu"
+        hidden
+        onclick="closeMobileSidebar()"
+    ></button>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
+    <main class="main" id="adminDashboard" hidden>
+
+        <div class="topbar">
+
+            <div class="topbar-heading">
+                <button
+                    type="button"
+                    class="mobile-menu-toggle"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                    onclick="toggleSidebar()"
+                >☰ Menu</button>
+                <div>
+                <h1>Students</h1>
+                <p>Manage registered students</p>
+                </div>
+            </div>
+
+            <div class="admin-info">
+                Admin
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             STATISTICS
+        ========================== -->
+
+        <section class="stats">
+
+            <div class="card">
+
+                <div class="card-title">
+                    Total Students
+                </div>
+
+                <div
+                    class="card-value"
+                    id="totalStudents"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Active Students
+                </div>
+
+                <div
+                    class="card-value"
+                    id="activeStudents"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Classes
+                </div>
+
+                <div
+                    class="card-value"
+                    id="totalClasses"
+                >
+                    0
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             SEARCH / FILTER
+        ========================== -->
+
+        <section class="toolbar">
+
+            <div class="toolbar-row">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-box"
+                    placeholder="Search by Student ID or Name..."
+                    oninput="filterStudents()"
+                >
+
+                <select
+                    id="classFilter"
+                    class="class-select"
+                    onchange="filterStudents()"
+                >
+
+                    <option value="">
+                        All Classes
+                    </option>
+
+                </select>
+
+                <button
+                    class="refresh-btn"
+                    onclick="loadStudents()"
+                >
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             STUDENT TABLE
+        ========================== -->
+
+        <section class="table-container">
+
+            <div class="table-header">
+
+                <h2>
+                    Registered Students
+                </h2>
+
+                <span id="showingCount">
+                    0 students
+                </span>
+
+            </div>
+
+
+            <div
+                id="loading"
+                class="loading"
+            >
+                Loading students...
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>S.N.</th>
+
+                            <th>Student ID</th>
+
+                            <th>Name</th>
+
+                            <th>Class</th>
+
+                            <th>Status</th>
+
+                            <th>Registered Date</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="studentTableBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <main class="main" id="studentDashboard" hidden>
+
+        <div class="topbar">
+
+            <div class="topbar-heading">
+                <button
+                    type="button"
+                    class="mobile-menu-toggle"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                    onclick="toggleSidebar()"
+                >☰ Menu</button>
+                <div>
+                <h1>My Attendance</h1>
+                <p>Your saved face-recognition attendance records</p>
+                </div>
+            </div>
+
+            <div class="admin-info">
+                Signed in as <strong id="studentAccountName"></strong>
+            </div>
+
+        </div>
+
+        <section class="stats">
+
+            <div class="card">
+                <div class="card-title">Total Records</div>
+                <div class="card-value" id="studentAttendanceCount">0</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Present</div>
+                <div class="card-value" id="studentPresentCount">0</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Absent</div>
+                <div class="card-value" id="studentAbsentCount">0</div>
+            </div>
+
+        </section>
+
+        <p class="summary-note">
+            Absent totals include only records explicitly saved as Absent; missing dates are not treated as absences.
+        </p>
+
+        <section class="table-container">
+
+            <div class="table-header">
+                <h2>Attendance History</h2>
+                <button class="refresh-btn" onclick="loadStudentAttendance()">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div id="studentAttendanceLoading" class="loading">
+                Loading attendance...
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentAttendanceBody"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         TOAST
+    ========================== -->
+
+    <div
+        id="toast"
+        class="toast"
+    ></div>
+
+
+<script>
+
+    // =====================================================
+    // API CONFIGURATION
+    // =====================================================
+
+    const API_URL = window.location.origin;
+
+    let allStudents = [];
+    let currentUser = null;
+
+    function toggleSidebar() {
+
+        if (window.innerWidth <= 700) {
+            const isOpen =
+                document.body.classList.toggle("sidebar-mobile-open");
+
+            document.getElementById("sidebarBackdrop").hidden =
+                !isOpen;
+
+            document.querySelectorAll(".mobile-menu-toggle").forEach(button => {
+                button.setAttribute("aria-expanded", String(isOpen));
+                button.setAttribute(
+                    "aria-label",
+                    isOpen ? "Close navigation menu" : "Open navigation menu"
+                );
+            });
+
+            document.querySelectorAll(".sidebar-toggle").forEach(button => {
+                button.setAttribute("aria-expanded", String(isOpen));
+                button.setAttribute(
+                    "aria-label",
+                    isOpen ? "Close navigation menu" : "Open navigation menu"
+                );
+            });
+
+            return;
+        }
+
+        const isCollapsed =
+            document.body.classList.toggle("sidebar-collapsed");
+
+        document.querySelectorAll(".sidebar-toggle").forEach(button => {
+            button.setAttribute("aria-expanded", String(!isCollapsed));
+            button.setAttribute(
+                "aria-label",
+                isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+            );
+        });
+    }
+
+    function closeMobileSidebar() {
+
+        document.body.classList.remove("sidebar-mobile-open");
+        document.getElementById("sidebarBackdrop").hidden = true;
+
+        document.querySelectorAll(".mobile-menu-toggle").forEach(button => {
+            button.setAttribute("aria-expanded", "false");
+            button.setAttribute("aria-label", "Open navigation menu");
+        });
+
+        document.querySelectorAll(".sidebar-toggle").forEach(button => {
+            button.setAttribute("aria-expanded", "false");
+            button.setAttribute("aria-label", "Open navigation menu");
+        });
+    }
+
+
+    // =====================================================
+    // CHECK ADMIN LOGIN
+    // =====================================================
+
+    async function checkLogin() {
+
+        try {
+            const response = await fetch(`${API_URL}/session`);
+            if (!response.ok) {
+                throw new Error("Please sign in to continue.");
+            }
+
+            const user = await response.json();
+            if (
+                !user ||
+                !["admin", "user"].includes(user.role) ||
+                !user.username
+            ) {
+                throw new Error("This account cannot access the dashboard.");
+            }
+
+            localStorage.setItem("user", JSON.stringify(user));
+            return user;
+        } catch (error) {
+            console.error("Session check failed:", error);
+            localStorage.removeItem("user");
+            window.location.href = "/login.html";
+            return null;
+        }
+    }
+
+
+    // =====================================================
+    // LOAD STUDENTS
+    // =====================================================
+
+    async function loadStudents() {
+
+        const user = currentUser || await checkLogin();
+
+        if (!user || user.role !== "admin") {
+            return;
+        }
+
+        const loading =
+            document.getElementById("loading");
+
+        loading.style.display = "block";
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_URL}/admin/students`
+                );
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load students."
+                );
+            }
+
+            const data =
+                await response.json();
+
+            allStudents =
+                Array.isArray(data)
+                    ? data
+                    : (data.students || []);
+
+            updateStatistics();
+
+            createClassFilter();
+
+            filterStudents();
+
+        } catch (error) {
+
+            console.error(
+                "Student loading error:",
+                error
+            );
+
+            showToast(
+                "Unable to load students.",
+                "error"
+            );
+
+        } finally {
+
+            loading.style.display = "none";
+
+        }
+    }
+
+    async function loadStudentAttendance() {
+
+        const user = currentUser || await checkLogin();
+
+        if (!user || user.role !== "user") {
+            return;
+        }
+
+        const loading =
+            document.getElementById("studentAttendanceLoading");
+        const tbody =
+            document.getElementById("studentAttendanceBody");
+
+        loading.style.display = "block";
+
+        try {
+            const profileResponse = await fetch(
+                `${API_URL}/user/profile`
+            );
+            if (profileResponse.status === 401) {
+                await logout();
+                return;
+            }
+            if (!profileResponse.ok) {
+                throw new Error("Unable to load your student profile.");
+            }
+            const profile = await profileResponse.json();
+            document.getElementById("studentAccountName").textContent =
+                profile.name;
+
+            const response = await fetch(
+                `${API_URL}/user/attendance`
+            );
+
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Failed to load attendance records.");
+            }
+
+            const records = await response.json();
+
+            if (!Array.isArray(records)) {
+                throw new Error("Invalid attendance response from server.");
+            }
+
+            document.getElementById(
+                "studentAttendanceCount"
+            ).textContent = records.length;
+
+            const presentCount = records.filter(
+                record =>
+                    String(record.status || "Present").toLowerCase() ===
+                    "present"
+            ).length;
+            const absentCount = records.filter(
+                record =>
+                    String(record.status || "").toLowerCase() ===
+                    "absent"
+            ).length;
+
+            document.getElementById(
+                "studentPresentCount"
+            ).textContent = presentCount;
+            document.getElementById(
+                "studentAbsentCount"
+            ).textContent = absentCount;
+
+            if (records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="message">
+                            No attendance records found for your account.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = records.map(record => {
+                const status = String(record.status || "Present");
+                const statusClass =
+                    status.toLowerCase() === "absent"
+                        ? "status-absent"
+                        : "status-present";
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(record.date)}</td>
+                        <td>${escapeHTML(record.time)}</td>
+                        <td>${escapeHTML(record.student_id)}</td>
+                        <td>${escapeHTML(record.name)}</td>
+                        <td>${escapeHTML(record.class_name)}</td>
+                        <td>
+                            <span class="badge ${statusClass}">
+                                ${escapeHTML(status)}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+        } catch (error) {
+
+            console.error("Attendance loading error:", error);
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="message">
+                        Unable to load attendance. Please refresh and try again.
+                    </td>
+                </tr>
+            `;
+
+            showToast(
+                error.message || "Unable to load attendance.",
+                "error"
+            );
+
+        } finally {
+
+            loading.style.display = "none";
+        }
+    }
+
+
+    // =====================================================
+    // UPDATE STATISTICS
+    // =====================================================
+
+    function updateStatistics() {
+
+        const total =
+            allStudents.length;
+
+        const active =
+            allStudents.filter(
+                student =>
+                    student.status === "active"
+            ).length;
+
+        const classes =
+            new Set(
+                allStudents.map(
+                    student =>
+                        student.class_name
+                )
+            );
+
+        document.getElementById(
+            "totalStudents"
+        ).textContent = total;
+
+        document.getElementById(
+            "activeStudents"
+        ).textContent = active;
+
+        document.getElementById(
+            "totalClasses"
+        ).textContent =
+            classes.size;
+    }
+
+
+    // =====================================================
+    // CREATE CLASS FILTER
+    // =====================================================
+
+    function createClassFilter() {
+
+        const select =
+            document.getElementById(
+                "classFilter"
+            );
+
+        const currentValue =
+            select.value;
+
+        const classes =
+            [
+                ...new Set(
+                    allStudents.map(
+                        student =>
+                            student.class_name
+                    )
+                )
+            ]
+            .filter(
+                className =>
+                    className
+            )
+            .sort();
+
+        select.innerHTML = `
+            <option value="">
+                All Classes
+            </option>
+        `;
+
+        classes.forEach(
+            className => {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+                option.value =
+                    className;
+
+                option.textContent =
+                    className;
+
+                select.appendChild(
+                    option
+                );
+            }
+        );
+
+        select.value =
+            currentValue;
+    }
+
+
+    // =====================================================
+    // FILTER STUDENTS
+    // =====================================================
+
+    function filterStudents() {
+
+        const search =
+            document.getElementById(
+                "searchInput"
+            )
+            .value
+            .toLowerCase()
+            .trim();
+
+        const selectedClass =
+            document.getElementById(
+                "classFilter"
+            ).value;
+
+        const filtered =
+            allStudents.filter(
+                student => {
+
+                    const studentID =
+                        String(
+                            student.student_id || ""
+                        )
+                        .toLowerCase();
+
+                    const studentName =
+                        String(
+                            student.name || ""
+                        )
+                        .toLowerCase();
+
+                    const matchesSearch =
+                        studentID.includes(search)
+                        ||
+                        studentName.includes(search);
+
+                    const matchesClass =
+                        !selectedClass
+                        ||
+                        student.class_name ===
+                            selectedClass;
+
+                    return (
+                        matchesSearch &&
+                        matchesClass
+                    );
+                }
+            );
+
+        displayStudents(filtered);
+    }
+
+
+    // =====================================================
+    // DISPLAY STUDENTS
+    // =====================================================
+
+    function displayStudents(students) {
+
+        const tbody =
+            document.getElementById(
+                "studentTableBody"
+            );
+
+        tbody.innerHTML = "";
+
+        document.getElementById(
+            "showingCount"
+        ).textContent =
+            `${students.length} students`;
+
+
+        if (students.length === 0) {
+
+            tbody.innerHTML = `
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="message"
+                    >
+                        No students found.
+                    </td>
+
+                </tr>
+            `;
+
+            return;
+        }
+
+
+        students.forEach(
+            (student, index) => {
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+                const statusClass =
+                    student.status === "active"
+                        ? "active"
+                        : "locked";
+
+                const createdDate =
+                    student.created_at
+                        ? new Date(
+                            student.created_at
+                          ).toLocaleDateString()
+                        : "-";
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${index + 1}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ${escapeHTML(
+                                student.student_id
+                            )}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            student.name
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            student.class_name
+                        )}
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="badge ${statusClass}"
+                        >
+                            ${escapeHTML(
+                                student.status || "active"
+                            )}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        ${createdDate}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="delete-btn"
+                            onclick="deleteStudent(
+                                ${student.id},
+                                '${escapeJS(
+                                    student.name
+                                )}'
+                            )"
+                        >
+                            Delete
+                        </button>
+
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            }
+        );
+    }
+
+
+    // =====================================================
+    // DELETE STUDENT
+    // =====================================================
+
+    async function deleteStudent(
+        id,
+        studentName
+    ) {
+
+        const confirmed =
+            confirm(
+                `Are you sure you want to delete ${studentName}?`
+            );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_URL}/admin/students/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.detail ||
+                    "Unable to delete student."
+                );
+            }
+
+            showToast(
+                "Student deleted successfully.",
+                "success"
+            );
+
+            await loadStudents();
+
+        } catch (error) {
+
+            console.error(error);
+
+            showToast(
+                error.message ||
+                "Delete failed.",
+                "error"
+            );
+        }
+    }
+
+
+    // =====================================================
+    // LOGOUT
+    // =====================================================
+
+    async function logout() {
+
+        try {
+            const response = await fetch(
+                `${API_URL}/logout`,
+                { method: "POST" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Server logout failed.");
+            }
+        } catch (error) {
+            console.error("Logout error:", error);
+        }
+
+        localStorage.removeItem("user");
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+
+        window.location.href =
+            "/login.html";
+    }
+
+
+    // =====================================================
+    // TOAST
+    // =====================================================
+
+    function showToast(
+        message,
+        type = ""
+    ) {
+
+        const toast =
+            document.getElementById(
+                "toast"
+            );
+
+        toast.textContent =
+            message;
+
+        toast.className =
+            `toast ${type}`;
+
+        toast.style.display =
+            "block";
+
+        setTimeout(
+            () => {
+
+                toast.style.display =
+                    "none";
+
+            },
+            3000
+        );
+    }
+
+
+    // =====================================================
+    // HTML SECURITY
+    // =====================================================
+
+    function escapeHTML(value) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "";
+        }
+
+        return String(value)
+
+            .replace(
+                /&/g,
+                "&amp;"
+            )
+
+            .replace(
+                /</g,
+                "&lt;"
+            )
+
+            .replace(
+                />/g,
+                "&gt;"
+            )
+
+            .replace(
+                /"/g,
+                "&quot;"
+            )
+
+            .replace(
+                /'/g,
+                "&#039;"
+            );
+    }
+
+
+    // =====================================================
+    // JAVASCRIPT STRING SECURITY
+    // =====================================================
+
+    function escapeJS(value) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "";
+        }
+
+        return String(value)
+
+            .replace(
+                /\\/g,
+                "\\\\"
+            )
+
+            .replace(
+                /'/g,
+                "\\'"
+            )
+
+            .replace(
+                /"/g,
+                '\\"'
+            );
+    }
+
+
+    // =====================================================
+    // PAGE START
+    // =====================================================
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        async () => {
+
+            currentUser = await checkLogin();
+
+            if (!currentUser) {
+                return;
+            }
+
+            if (currentUser.role === "admin") {
+                document.getElementById("studentSidebar").hidden = true;
+                document.getElementById("adminSidebar").hidden = false;
+                document.getElementById("studentDashboard").hidden = true;
+                document.getElementById("adminDashboard").hidden = false;
+                loadStudents();
+                return;
+            }
+
+            document.getElementById("adminSidebar").hidden = true;
+            document.getElementById("adminDashboard").hidden = true;
+            document.getElementById("studentSidebar").hidden = false;
+            document.getElementById("studentDashboard").hidden = false;
+            await loadStudentAttendance();
+
+        }
+    );
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMobileSidebar();
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 700) {
+            closeMobileSidebar();
+        }
+    });
+
+</script>
+
+</body>
+</html>
