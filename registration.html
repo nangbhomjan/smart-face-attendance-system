@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | Smart Attendance</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* HEADER */
+
+        .header {
+            height: 70px;
+            background: #0f172a;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 30px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #2563eb;
+            border-radius: 11px;
+
+            font-size: 22px;
+        }
+
+        .brand h2 {
+            font-size: 18px;
+        }
+
+        .brand small {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* BACK BUTTON */
+
+        .back-btn {
+            border: none;
+            background: #1e293b;
+            color: white;
+
+            padding: 10px 15px;
+            border-radius: 9px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition: .2s;
+        }
+
+        .back-btn:hover {
+            background: #2563eb;
+        }
+
+        /* PAGE */
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .title {
+            margin-bottom: 25px;
+        }
+
+        .title h1 {
+            font-size: 28px;
+        }
+
+        .title p {
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* GRID */
+
+        .registration-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+
+            box-shadow:
+                0 5px 25px rgba(0,0,0,.06);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        /* CAMERA */
+
+        .camera-box {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+
+            background: #0f172a;
+
+            border-radius: 15px;
+
+            overflow: hidden;
+
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+        .camera-message {
+            position: absolute;
+
+            left: 50%;
+            bottom: 15px;
+
+            transform: translateX(-50%);
+
+            background: rgba(0,0,0,.65);
+
+            color: white;
+
+            padding: 8px 14px;
+
+            border-radius: 20px;
+
+            font-size: 13px;
+
+            white-space: nowrap;
+        }
+
+        .camera-actions {
+            display: flex;
+            gap: 10px;
+
+            margin-top: 15px;
+        }
+
+        .camera-btn {
+            flex: 1;
+
+            padding: 12px;
+
+            border: none;
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+
+            transition: .2s;
+        }
+
+        .start-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .stop-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .stop-btn:hover {
+            background: #cbd5e1;
+        }
+
+        /* FORM */
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group select {
+
+            width: 100%;
+
+            padding: 12px 13px;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 9px;
+
+            outline: none;
+
+            font-size: 14px;
+
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37,99,235,.10);
+        }
+
+        .register-btn {
+
+            width: 100%;
+
+            padding: 13px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: #2563eb;
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            margin-top: 5px;
+
+            transition: .2s;
+        }
+
+        .register-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .register-btn:disabled {
+
+            background: #94a3b8;
+
+            cursor: not-allowed;
+        }
+
+        /* MESSAGE */
+
+        .message {
+
+            display: none;
+
+            margin-top: 15px;
+
+            padding: 12px;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+        }
+
+        .success {
+
+            display: block;
+
+            background: #dcfce7;
+
+            color: #166534;
+        }
+
+        .error {
+
+            display: block;
+
+            background: #fee2e2;
+
+            color: #991b1b;
+        }
+
+        /* INFO */
+
+        .info-box {
+
+            margin-top: 20px;
+
+            background: #eff6ff;
+
+            border: 1px solid #bfdbfe;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            color: #1e40af;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 800px) {
+
+            .registration-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .container {
+
+                margin-top: 20px;
+
+            }
+
+        }
+
+        @media(max-width: 500px) {
+
+            .header {
+
+                padding: 0 15px;
+
+            }
+
+            .brand h2 {
+
+                font-size: 15px;
+
+            }
+
+            .container {
+
+                padding: 0 12px;
+
+            }
+
+            .card {
+
+                padding: 18px;
+
+            }
+
+            .title h1 {
+
+                font-size: 23px;
+
+            }
+
+            .camera-actions {
+
+                flex-direction: column;
+
+            }
+
+            .back-btn {
+
+                padding: 8px 11px;
+                font-size: 12px;
+
+            }
+
+        }
+
+    </style>
+
+    <link rel="stylesheet" href="/ui-theme.css">
+
+</head>
+
+
+<body>
+
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                📷
+            </div>
+
+            <div>
+
+                <h2>
+                    Smart Attendance
+                </h2>
+
+                <small>
+                    Student Registration
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- BACK TO DASHBOARD -->
+
+        <button
+            class="back-btn"
+            onclick="goBack()">
+
+            ← Dashboard
+
+        </button>
+
+    </header>
+
+
+
+    <!-- MAIN -->
+
+    <main class="container">
+
+
+        <div class="title">
+
+            <h1>
+                Register Student
+            </h1>
+
+            <p>
+                Register a student's face using the live webcam.
+            </p>
+
+        </div>
+
+
+
+        <div class="registration-grid">
+
+
+            <!-- CAMERA -->
+
+            <div class="card">
+
+                <h2>
+                    📷 Live Camera
+                </h2>
+
+
+                <div class="camera-box">
+
+                    <video
+                        id="video"
+                        autoplay
+                        playsinline>
+                    </video>
+
+
+                    <div
+                        class="camera-message"
+                        id="cameraMessage">
+
+                        Camera not started
+
+                    </div>
+
+                </div>
+
+
+                <div class="camera-actions">
+
+                    <button
+                        class="camera-btn start-btn"
+                        onclick="startCamera()">
+
+                        Start Camera
+
+                    </button>
+
+
+                    <button
+                        class="camera-btn stop-btn"
+                        onclick="stopCamera()">
+
+                        Stop Camera
+
+                    </button>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <strong>
+                        Camera Instructions
+                    </strong>
+
+                    <br>
+
+                    • Face the camera directly.
+                    <br>
+
+                    • Keep only one person in the camera.
+                    <br>
+
+                    • Make sure your face is clearly visible.
+                    <br>
+
+                    • Good lighting is recommended.
+
+                </div>
+
+            </div>
+
+
+
+            <!-- FORM -->
+
+            <div class="card">
+
+                <h2>
+                    👤 Student Information
+                </h2>
+
+
+                <form
+                    id="registrationForm">
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Student ID
+                        </label>
+
+                        <input
+                            type="text"
+                            id="studentId"
+                            placeholder="Enter student ID"
+                            required>
+
+                    </div>
+
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Student Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="studentName"
+                            placeholder="Enter full name"
+                            required>
+
+                    </div>
+
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Class
+                        </label>
+
+                        <select
+                            id="className"
+                            required>
+
+                            <option value="">
+                                Select Class
+                            </option>
+
+                            <option value="BICTE 1st Semester">
+                                BICTE 1st Semester
+                            </option>
+
+                            <option value="BICTE 2nd Semester">
+                                BICTE 2nd Semester
+                            </option>
+
+                            <option value="BICTE 3rd Semester">
+                                BICTE 3rd Semester
+                            </option>
+
+                            <option value="BICTE 4th Semester">
+                                BICTE 4th Semester
+                            </option>
+
+                            <option value="BICTE 5th Semester">
+                                BICTE 5th Semester
+                            </option>
+
+                            <option value="BICTE 6th Semester">
+                                BICTE 6th Semester
+                            </option>
+
+                            <option value="BICTE 7th Semester">
+                                BICTE 7th Semester
+                            </option>
+
+                            <option value="BICTE 8th Semester">
+                                BICTE 8th Semester
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <button
+                        type="submit"
+                        class="register-btn"
+                        id="registerButton">
+
+                        Register Student
+
+                    </button>
+
+
+                    <div
+                        id="message"
+                        class="message">
+                    </div>
+
+
+                </form>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+
+    <script>
+
+
+        // ==========================================
+        // LOGIN CHECK
+        // ==========================================
+
+        const userData =
+            localStorage.getItem("user");
+
+
+        if (!userData) {
+
+            window.location.href =
+                "login.html";
+
+        }
+
+
+        let user = null;
+
+
+        try {
+
+            user =
+                JSON.parse(userData);
+
+        }
+
+        catch {
+
+            localStorage.removeItem("user");
+
+            window.location.href =
+                "login.html";
+
+        }
+
+
+        // ==========================================
+        // ADMIN CHECK
+        // ==========================================
+
+        if (
+            user &&
+            user.role !== "admin"
+        ) {
+
+            window.location.href =
+                "user.html";
+
+        }
+
+
+        // ==========================================
+        // CAMERA VARIABLES
+        // ==========================================
+
+        let stream = null;
+
+
+        const video =
+            document.getElementById("video");
+
+
+        const cameraMessage =
+            document.getElementById(
+                "cameraMessage"
+            );
+
+
+        // ==========================================
+        // START CAMERA
+        // ==========================================
+
+        async function startCamera() {
+
+            try {
+
+                stream =
+                    await navigator.mediaDevices.getUserMedia({
+
+                        video: {
+
+                            width: {
+                                ideal: 1280
+                            },
+
+                            height: {
+                                ideal: 720
+                            },
+
+                            facingMode: "user"
+
+                        },
+
+                        audio: false
+
+                    });
+
+
+                video.srcObject =
+                    stream;
+
+
+                cameraMessage.textContent =
+                    "Camera is ready";
+
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+
+                cameraMessage.textContent =
+                    "Camera permission denied";
+
+
+                showMessage(
+                    "Please allow camera permission in your browser.",
+                    "error"
+                );
+
+            }
+
+        }
+
+
+        // ==========================================
+        // STOP CAMERA
+        // ==========================================
+
+        function stopCamera() {
+
+            if (stream) {
+
+                stream
+                    .getTracks()
+                    .forEach(
+                        track =>
+                            track.stop()
+                    );
+
+                stream = null;
+
+                video.srcObject = null;
+
+            }
+
+
+            cameraMessage.textContent =
+                "Camera stopped";
+
+        }
+
+
+        // ==========================================
+        // REGISTER STUDENT
+        // ==========================================
+
+        document
+            .getElementById("registrationForm")
+            .addEventListener(
+                "submit",
+                registerStudent
+            );
+
+
+        async function registerStudent(event) {
+
+            event.preventDefault();
+
+
+            const studentId =
+                document
+                    .getElementById("studentId")
+                    .value
+                    .trim();
+
+
+            const studentName =
+                document
+                    .getElementById("studentName")
+                    .value
+                    .trim();
+
+
+            const className =
+                document
+                    .getElementById("className")
+                    .value;
+
+
+            const button =
+                document
+                    .getElementById("registerButton");
+
+
+            if (!stream) {
+
+                showMessage(
+                    "Please start the camera first.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            if (
+                !studentId ||
+                !studentName ||
+                !className
+            ) {
+
+                showMessage(
+                    "Please fill all student information.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            button.disabled = true;
+
+            button.textContent =
+                "Registering...";
+
+
+            cameraMessage.textContent =
+                "Capturing face...";
+
+
+            try {
+
+
+                // Create canvas
+
+                const canvas =
+                    document.createElement(
+                        "canvas"
+                    );
+
+
+                canvas.width =
+                    video.videoWidth;
+
+
+                canvas.height =
+                    video.videoHeight;
+
+
+                const context =
+                    canvas.getContext("2d");
+
+
+                context.drawImage(
+                    video,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+
+                // Convert image
+
+                const blob =
+                    await new Promise(
+                        resolve =>
+                            canvas.toBlob(
+                                resolve,
+                                "image/jpeg",
+                                0.90
+                            )
+                    );
+
+
+                // FormData
+
+                const formData =
+                    new FormData();
+
+
+                formData.append(
+                    "student_id",
+                    studentId
+                );
+
+
+                formData.append(
+                    "name",
+                    studentName
+                );
+
+
+                formData.append(
+                    "class_name",
+                    className
+                );
+
+
+                formData.append(
+                    "file",
+                    blob,
+                    "face.jpg"
+                );
+
+
+                // Send to FastAPI
+
+                const response =
+                    await fetch(
+                        `${window.location.origin}/register-student`,
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (data.success) {
+
+
+                    showMessage(
+                        data.message,
+                        "success"
+                    );
+
+
+                    cameraMessage.textContent =
+                        "Registration successful";
+
+
+                    document
+                        .getElementById(
+                            "registrationForm"
+                        )
+                        .reset();
+
+
+                }
+
+                else {
+
+
+                    showMessage(
+                        data.message ||
+                        "Registration failed.",
+                        "error"
+                    );
+
+
+                    cameraMessage.textContent =
+                        "Please try again";
+
+                }
+
+
+            }
+
+            catch (error) {
+
+
+                console.error(error);
+
+
+                showMessage(
+                    "Could not connect to the server. Make sure FastAPI is running.",
+                    "error"
+                );
+
+
+                cameraMessage.textContent =
+                    "Server connection failed";
+
+            }
+
+
+            finally {
+
+                button.disabled = false;
+
+                button.textContent =
+                    "Register Student";
+
+            }
+
+        }
+
+
+
+        // ==========================================
+        // MESSAGE
+        // ==========================================
+
+        function showMessage(
+            text,
+            type
+        ) {
+
+            const message =
+                document.getElementById(
+                    "message"
+                );
+
+
+            message.textContent =
+                text;
+
+
+            message.className =
+                "message " + type;
+
+        }
+
+
+
+        // ==========================================
+        // BACK TO DASHBOARD
+        // ==========================================
+
+        function goBack() {
+
+            window.location.href =
+                "admin.html";
+
+        }
+
+
+
+        // ==========================================
+        // CLEAN CAMERA WHEN PAGE CLOSES
+        // ==========================================
+
+        window.addEventListener(
+            "beforeunload",
+            stopCamera
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>
